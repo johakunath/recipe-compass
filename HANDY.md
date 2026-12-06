@@ -4,8 +4,7 @@ Die App ist fürs Handy fertig vorbereitet: eigenes Symbol, läuft vom
 Home-Bildschirm wie eine App (ohne Browser-Leiste), passt sich an
 Notch und Wischleiste an.
 
-Was noch fehlt, ist **eine Internetadresse**. Im Moment läuft die App nur
-auf deinem PC (`localhost`), und den kann dein Handy nicht erreichen.
+**Die App ist online:** https://johakunath.github.io/recipe-compass/
 
 ---
 
@@ -14,9 +13,7 @@ auf deinem PC (`localhost`), und den kann dein Handy nicht erreichen.
 **Empfehlung: GitHub Pages** — kostenlos, sicher (https), bleibt dauerhaft.
 Du bist auf diesem PC schon bei GitHub angemeldet (Konto `johakunath`).
 
-Sag Claude einfach: **„Stell die App auf GitHub Pages."**
-Claude legt dann ein Repository an und schaltet Pages ein. Danach ist die
-App unter dieser Adresse erreichbar:
+Erledigt (Repository `johakunath/recipe-compass`). Adresse:
 
     https://johakunath.github.io/recipe-compass/
 
