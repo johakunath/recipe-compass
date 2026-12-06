@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF8F3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14121A" media="(prefers-color-scheme: dark)" />
+
+  <!-- Handy: Symbol und Verhalten auf dem Home-Bildschirm -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kochkompass" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>🍽️ Recipe Compass</title>
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── SCREEN: START ── -->
+    <div id="screen-start" class="screen active">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Hell / Dunkel" aria-label="Hell oder Dunkel umschalten">
+        <span id="theme-icon">🌙</span>
+      </button>
+
+      <div class="hero">
+        <div class="hero-plate">
+          <div class="hero-emoji">🍽️</div>
+        </div>
+        <h1>Recipe Compass</h1>
+        <p class="hero-sub">Ein paar schnelle Entscheidungen —<br/>und du weißt, was heute auf den Tisch kommt.</p>
+        <button class="btn-primary btn-lg" onclick="startQuiz()">Los geht's&nbsp;✨</button>
+        <button class="btn-ghost" onclick="showFavorites()">❤️ Meine Favoriten</button>
+      </div>
+
+      <button class="btn-settings" onclick="openSettings()">⚙️ Quellen &amp; API-Key</button>
+    </div>
+
+    <!-- ── SCREEN: QUIZ ── -->
+    <div id="screen-quiz" class="screen">
+      <div class="quiz-top">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="question-counter" id="question-counter">Frage 1</div>
+      </div>
+
+      <div class="question-text" id="question-text"></div>
+
+      <div class="choices">
+        <button class="choice-card" id="choice-a" onclick="answer('a')">
+          <img class="choice-img" id="img-a" alt="" loading="eager" />
+          <span class="choice-fallback" id="emoji-a"></span>
+          <span class="choice-label" id="label-a"></span>
+        </button>
+        <button class="choice-card" id="choice-b" onclick="answer('b')">
+          <img class="choice-img" id="img-b" alt="" loading="eager" />
+          <span class="choice-fallback" id="emoji-b"></span>
+          <span class="choice-label" id="label-b"></span>
+        </button>
+      </div>
+
+      <button class="btn-ghost small quiz-cancel" onclick="showScreen('screen-start')">Abbrechen</button>
+    </div>
+
+    <!-- ── SCREEN: KÜHLSCHRANK ── -->
+    <div id="screen-fridge" class="screen">
+      <div class="quiz-top">
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="question-counter">Fast geschafft</div>
+      </div>
+
+      <div class="question-text">Was liegt im Kühlschrank?</div>
+      <p class="fridge-hint">Optional — hilft aber enorm. Daraus bauen wir später auch deine Einkaufsliste.</p>
+
+      <textarea id="fridge-input" class="fridge-input" rows="3"
+                placeholder="z.B. Hähnchen, Zucchini, Sahne, halbe Zitrone…"></textarea>
+
+      <div class="fridge-actions">
+        <button class="btn-primary btn-lg" onclick="submitFridge()">Rezepte finden 🔍</button>
+        <button class="btn-ghost" onclick="skipFridge()">Überspringen</button>
+      </div>
+    </div>
+
+    <!-- ── SCREEN: LOADING ── -->
+    <div id="screen-loading" class="screen">
+      <div class="loading-content">
+        <div class="loading-emoji" id="loading-emoji">🔍</div>
+        <h2 id="loading-title">Suche Rezepte…</h2>
+        <p class="loading-sub" id="loading-sub">Einen Moment bitte</p>
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN: FEHLER ── -->
+    <div id="screen-error" class="screen">
+      <div class="error-content">
+        <div class="error-emoji">😕</div>
+        <h2>Das hat nicht geklappt</h2>
+        <p class="error-msg" id="error-msg"></p>
+        <div class="error-hint" id="error-hint"></div>
+        <button class="btn-primary" onclick="retryLastAction()">Nochmal versuchen</button>
+        <button class="btn-ghost" onclick="openSettings()">⚙️ Einstellungen öffnen</button>
+        <button class="btn-ghost small" onclick="showScreen('screen-start')">Zum Start</button>
+      </div>
+    </div>
+
+    <!-- ── SCREEN: RESULTS ── -->
+    <div id="screen-results" class="screen">
+      <div class="screen-header">
+        <h2>Deine Vorschläge</h2>
+        <p class="subtitle results-legend" id="results-legend"></p>
+      </div>
+
+      <div id="results-list"></div>
+      <p id="photo-credit" class="photo-credit hidden">Fotos: frei lizenziert via Openverse</p>
+
+      <div class="results-actions">
+        <button class="btn-secondary" onclick="fetchMoreIdeas()">🔄 Weitere Ideen</button>
+        <button class="btn-secondary" onclick="toggleRefineBox()">✏️ Verfeinern</button>
+      </div>
+
+      <div id="refine-box" class="refine-box hidden">
+        <p class="settings-hint">Was soll anders sein?</p>
+        <div class="refine-row">
+          <input type="text" id="refine-input" placeholder="z.B. mehr mediterran, ohne Pilze…" />
+          <button class="btn-small" onclick="applyRefinement()">Los</button>
+        </div>
+        <div class="refine-chips">
+          <button class="chip" onclick="quickRefine('mediterraner')">mediterraner</button>
+          <button class="chip" onclick="quickRefine('günstiger')">günstiger</button>
+          <button class="chip" onclick="quickRefine('einfacher')">einfacher</button>
+          <button class="chip" onclick="quickRefine('gesünder')">gesünder</button>
+        </div>
+      </div>
+
+      <button class="btn-ghost small" onclick="restartQuiz()">Neu starten</button>
+    </div>
+
+    <!-- ── SCREEN: RECIPE DETAIL ── -->
+    <div id="screen-recipe" class="screen">
+      <button class="btn-back" onclick="goBackFromRecipe()">← Zurück</button>
+      <div id="recipe-content"></div>
+      <div class="recipe-actions">
+        <button class="btn-primary" onclick="openShoppingList()">🛒 Einkaufsliste</button>
+        <button class="btn-save" id="btn-save" onclick="toggleFavorite()">❤️ Als Favorit speichern</button>
+      </div>
+    </div>
+
+    <!-- ── SCREEN: EINKAUFSLISTE ── -->
+    <div id="screen-shopping" class="screen">
+      <button class="btn-back" onclick="showScreen('screen-recipe')">← Zurück zum Rezept</button>
+      <div class="screen-header">
+        <h2>Einkaufsliste</h2>
+        <p class="subtitle" id="shopping-sub"></p>
+      </div>
+
+      <div id="shopping-list"></div>
+
+      <div class="shopping-actions">
+        <button class="btn-primary" onclick="addToCalendar()">📅 In Google Kalender</button>
+        <button class="btn-secondary" id="btn-share" onclick="shareShoppingList()">📤 Teilen</button>
+        <button class="btn-secondary" onclick="copyShoppingList()">📋 Kopieren</button>
+        <button class="btn-ghost small" onclick="downloadCalendarFile()">Andere Kalender-App (.ics-Datei)</button>
+        <button class="btn-ghost small" onclick="resetShoppingChecks()">Haken zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- ── SCREEN: FAVORITES ── -->
+    <div id="screen-favorites" class="screen">
+      <button class="btn-back" onclick="showScreen('screen-start')">← Zurück</button>
+      <h2 class="fav-title">Meine Favoriten</h2>
+      <div id="favorites-list"></div>
+    </div>
+
+    <!-- ── MODAL: SETTINGS ── -->
+    <div id="settings-modal" class="modal-overlay hidden" onclick="closeSettings(event)">
+      <div class="modal-box">
+        <div class="modal-grabber"></div>
+        <h3>Einstellungen</h3>
+
+        <div class="settings-section">
+          <p class="settings-label">🔑 OpenAI API-Key</p>
+          <p class="settings-hint">Einmalig eingeben — wird nur in deinem Browser gespeichert.</p>
+          <div class="api-key-row">
+            <input type="password" id="apikey-input" placeholder="sk-..." />
+            <button class="btn-small" onclick="saveApiKey()">Speichern</button>
+          </div>
+          <div id="apikey-status"></div>
+          <button class="btn-secondary btn-test" onclick="testConnection()">🔌 Verbindung testen</button>
+          <div id="test-status"></div>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-label">🖼️ Fotos bei den Vorschlägen</p>
+          <label class="source-item">
+            <input type="radio" name="photo-mode" value="search" onchange="setPhotoMode('search')" />
+            <span>Passend zum Gericht <small>Bildsuche nach genau diesem Rezept</small></span>
+          </label>
+          <label class="source-item">
+            <input type="radio" name="photo-mode" value="symbol" onchange="setPhotoMode('symbol')" />
+            <span>Symbolfotos <small>Feste Auswahl — zeigt nur die Art des Gerichts</small></span>
+          </label>
+
+          <p class="settings-hint photo-key-hint">Für Profi-Fotos bei der Bildsuche: kostenlosen "Access Key" von unsplash.com/developers eintragen.</p>
+          <div class="api-key-row">
+            <input type="password" id="unsplash-input" placeholder="Unsplash Access Key" />
+            <button class="btn-small" onclick="saveUnsplashKey()">Speichern</button>
+          </div>
+          <div id="unsplash-status"></div>
+          <button id="unsplash-remove" class="btn-ghost small hidden" onclick="removeUnsplashKey()">Unsplash-Key entfernen</button>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-label">📚 Rezept-Quellen</p>
+          <p class="settings-hint">Die KI kocht im Stil dieser Quellen. Sie kann die Seiten nicht selbst aufrufen — beim Rezept gibt es dafür einen Suchlink.</p>
+          <div id="sources-list"></div>
+          <div class="api-key-row add-source-row">
+            <input type="text" id="source-input" placeholder="Eigene Quelle, z.B. ottolenghi.co.uk"
+                   onkeydown="if (event.key === 'Enter') addCustomSource()" />
+            <button class="btn-small" onclick="addCustomSource()">Hinzufügen</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="closeSettings()">Fertig</button>
+      </div>
+    </div>
+
+  </div><!-- /#app -->
+
+  <script src="app.js"></script>
+</body>
+</html>
